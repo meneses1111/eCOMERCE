@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import type { Tracking } from "../../lib/types";
+import { ReviewForm } from "./review-form";
 
 const steps = [
   ["received", "Recibido"], ["packing", "En preparación"], ["shipped", "Enviado"], ["delivered", "Entregado"],
@@ -77,6 +78,10 @@ export function TrackingForm({ initialCode }: { initialCode: string }) {
       {entry.labels?.map((label) => <p key={label.number}>Guía · {label.url ?
         <a href={label.url} rel="noreferrer" target="_blank">{label.number}</a> : label.number}</p>)}
       <div className="track-actions"><button className="button glass" type="button" onClick={() => { void copy(); }}>{copyLabel}</button></div>
+      {Boolean(entry.reviewable?.length) && <section className="review-section" aria-label="Reseñas del pedido">
+        <h2>Califica tu compra</h2>
+        {entry.reviewable?.map((product) => <ReviewForm key={`${search.code}:${product.id}`} code={search.code} product={product} />)}
+      </section>}
     </section>}
   </>;
 }

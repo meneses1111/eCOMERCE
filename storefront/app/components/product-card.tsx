@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Plus } from "lucide-react";
 import Image from "next/image";
 import { Product, cop } from "../../lib/types";
+import { ProductReviews } from "./product-reviews";
 
 export function ProductCard({ product, busy, add }: { product: Product; busy: boolean; add: (id: string) => void }) {
   const [selection, setSelection] = useState("");
@@ -32,6 +33,7 @@ export function ProductCard({ product, busy, add }: { product: Product; busy: bo
         </select>
         <button type="submit" className="icon-button" aria-label={`Agregar ${product.title} a la bolsa`} disabled={busy}><Plus size={18} /></button>
       </form>
+      <ProductReviews id={product.id} />
     </div>
   </article>;
 }
