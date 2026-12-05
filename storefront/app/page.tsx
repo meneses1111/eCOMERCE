@@ -1,18 +1,16 @@
-import { medusa, region } from "../lib/medusa";
-import { Product } from "../lib/types";
+import { catalog, type Catalog } from "../lib/catalog";
 import { Storefront } from "./storefront";
 
 export const dynamic = "force-dynamic";
 
-export default async function Home() {
-  let products: Product[] = [];
+export default async function Home({ searchParams }: { searchParams: Promise<{ categoria?: string; pagina?: string; buscar?: string }> }) {
+  let data: Catalog = { products: [], categories: [], category: "", page: 1, pages: 0, search: "", total: 0 };
   let unavailable = false;
   try {
-    const regionId = await region();
-    ({ products } = await medusa<{ products: Product[] }>(`/products?region_id=${regionId}&limit=100&fields=+metadata,*variants.calculated_price,+variants.inventory_quantity`));
+    data = await catalog(await searchParams);
   } catch (error) {
     console.error(error);
     unavailable = true;
   }
-  return <Storefront products={products} unavailable={unavailable} paymentDemo={process.env.PAYMENT_PROVIDER !== "pp_wompi_checkout"} />;
+  return <Storefront catalog={data} unavailable={unavailable} paymentDemo={process.env.PAYMENT_PROVIDER !== "pp_wompi_checkout"} />;
 }
