@@ -1,0 +1,12 @@
+**/node_modules/
+**/.next/
+**/.medusa/
+**/.env
+**/.env.*
+!**/.env.example
+**/next-env.d.ts
+**/*.tsbuildinfo
+**/*.log
+**/coverage/
+**/uploads/
+.DS_Store
