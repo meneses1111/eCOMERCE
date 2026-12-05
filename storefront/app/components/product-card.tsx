@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Footprints, Plus, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import { Product, cop } from "../../lib/types";
+import { ProductReviews } from "./product-reviews";
 
 export function ProductCard({ product, busy, add }: { product: Product; busy: boolean; add: (id: string) => void }) {
   const [selection, setSelection] = useState("");
@@ -14,10 +15,13 @@ export function ProductCard({ product, busy, add }: { product: Product; busy: bo
   const firstPrice = amounts.length ? Math.min(...amounts) : undefined;
   const price = variant?.calculated_price?.calculated_amount ?? firstPrice;
   const category = product.metadata?.category || "Colección";
-  const label = category === "Zapatillas" ? "Talla EU" : "Presentación";
+  const label = category === "Zapatillas" || category === "Sandalias" ? "Talla EU" : "Presentación";
   return <article className="product-card">
     <div className="product-image">
-      {product.thumbnail && <Image src={product.thumbnail} width={768} height={512} alt={product.title} unoptimized />}
+      {product.thumbnail ? <Image src={product.thumbnail} width={768} height={512} alt={product.title} unoptimized /> : <div className="product-placeholder">
+        {category === "Bolsos" ? <ShoppingBag size={36} aria-hidden="true" /> : <Footprints size={36} aria-hidden="true" />}
+        <span>Imagen por cargar</span>
+      </div>}
       <span className="glass item-tag">{category}</span>
     </div>
     <div className="product-details">
@@ -32,6 +36,7 @@ export function ProductCard({ product, busy, add }: { product: Product; busy: bo
         </select>
         <button type="submit" className="icon-button" aria-label={`Agregar ${product.title} a la bolsa`} disabled={busy}><Plus size={18} /></button>
       </form>
+      <ProductReviews id={product.id} />
     </div>
   </article>;
 }

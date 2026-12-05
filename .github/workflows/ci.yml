@@ -1,0 +1,108 @@
+name: Calidad eCOMERCE
+
+on:
+  push:
+    branches: [main, develop, "feature/**", "fix/**", "release/**"]
+    tags: ["v*"]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ecomerce-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  docs:
+    name: Documentación y GitBook
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+      - run: node qa/validate-docs.mjs
+
+  commerce:
+    name: Compilación e integración de comercio
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: postgresql://ecomerce_ci:ci_local_postgres@127.0.0.1:5432/ecomerce_ci
+      STORE_CORS: http://localhost:8000
+      ADMIN_CORS: http://localhost:9000
+      AUTH_CORS: http://localhost:8000,http://localhost:9000
+      STOREFRONT_URL: http://localhost:8000
+      MEDUSA_BACKEND_URL: http://127.0.0.1:9000
+      PAYMENT_PROVIDER: pp_system_default
+      MEDUSA_DISABLE_TELEMETRY: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      CATALOG_DEMO_STOCK: "true"
+      QA_ADMIN_EMAIL: moderacion-qa@example.test
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: ecomerce_ci
+          POSTGRES_PASSWORD: ci_local_postgres
+          POSTGRES_DB: ecomerce_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ecomerce_ci -d ecomerce_ci"
+          --health-interval 5s
+          --health-timeout 4s
+          --health-retries 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            storefront/package-lock.json
+      - name: Instalar dependencias
+        run: |
+          npm ci --prefix backend
+          npm ci --prefix storefront
+      - name: Preparar base y credenciales efímeras
+        working-directory: backend
+        run: |
+          for name in JWT_SECRET COOKIE_SECRET TRACKING_SECRET QA_ADMIN_PASSWORD; do
+            value=$(node -p "require('node:crypto').randomBytes(32).toString('hex')")
+            echo "::add-mask::$value"
+            printf '%s=%s\n' "$name" "$value" >> "$GITHUB_ENV"
+            export "$name=$value"
+          done
+          echo "QA_STATE_FILE=$RUNNER_TEMP/qa-state.json" >> "$GITHUB_ENV"
+          npx medusa db:migrate
+          npm run seed > "$RUNNER_TEMP/seed.log"
+          key=$(sed -nE 's/.*MEDUSA_PUBLISHABLE_KEY=(pk_[a-f0-9]+).*/\1/p' "$RUNNER_TEMP/seed.log" | tail -1)
+          test -n "$key"
+          echo "MEDUSA_PUBLISHABLE_KEY=$key" >> "$GITHUB_ENV"
+          npm run catalog:import
+          npx medusa user -e "$QA_ADMIN_EMAIL" -p "$QA_ADMIN_PASSWORD"
+      - name: Compilar backend, panel y tienda
+        run: |
+          npm run build --prefix backend
+          npm run build --prefix storefront
+      - name: Verificar compra, entrega y reseñas
+        run: |
+          npm run dev --prefix backend -- --host 127.0.0.1 > "$RUNNER_TEMP/medusa.log" 2>&1 &
+          backend_pid=$!
+          npm run start --prefix storefront -- --hostname 127.0.0.1 > "$RUNNER_TEMP/next.log" 2>&1 &
+          storefront_pid=$!
+          trap 'kill "$backend_pid" "$storefront_pid" 2>/dev/null || true' EXIT
+          curl --silent --show-error --fail --retry 38 --retry-delay 2 --retry-connrefused --max-time 4 http://127.0.0.1:9000/health
+          curl --silent --show-error --fail --retry 16 --retry-delay 2 --retry-connrefused --max-time 8 http://127.0.0.1:8000/ -o /dev/null
+          node qa/smoke.mjs checkout
+          (cd backend && npx medusa exec ./src/scripts/qa-delivery.ts)
+          node qa/smoke.mjs reviews

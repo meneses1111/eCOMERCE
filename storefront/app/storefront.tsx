@@ -2,18 +2,23 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { Fingerprint, Gem, Layers3 } from "lucide-react";
-import type { Product } from "../lib/types";
+import type { Catalog } from "../lib/catalog";
 import { Footer, Header } from "./components/header";
 import { Bag, BagCart } from "./components/bag";
 import { Club } from "./components/club";
 import { ProductCard } from "./components/product-card";
 
-const categories = ["Todas", "Zapatillas", "Lociones"] as const;
-type Category = typeof categories[number];
+function catalogLink(category: string, search: string, page = 1) {
+  const query = new URLSearchParams();
+  if (category) query.set("categoria", category);
+  if (search) query.set("buscar", search);
+  if (page > 1) query.set("pagina", String(page));
+  return `/${query.size ? `?${query}` : ""}#coleccion`;
+}
 
-export function Storefront({ products, unavailable, paymentDemo }: { products: Product[]; unavailable: boolean; paymentDemo: boolean }) {
-  const [category, setCategory] = useState<Category>("Todas");
+export function Storefront({ catalog, unavailable, paymentDemo }: { catalog: Catalog; unavailable: boolean; paymentDemo: boolean }) {
   const [cart, setCart] = useState<BagCart | null>(null);
   const [bagOpen, setBagOpen] = useState(false);
   const [error, setError] = useState("");
@@ -53,7 +58,6 @@ export function Storefront({ products, unavailable, paymentDemo }: { products: P
     void updateBag({ action: "add", variant });
   }
 
-  const shown = category === "Todas" ? products : products.filter((product) => product.metadata?.category === category);
   const count = cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0;
 
   return <>
@@ -77,15 +81,29 @@ export function Storefront({ products, unavailable, paymentDemo }: { products: P
       <section id="coleccion" className="collection wrap" aria-labelledby="catalogo-title">
         <div className="section-head">
           <div><p className="eyebrow">La colección</p><h2 id="catalogo-title">Piezas con carácter.</h2></div>
-          <div className="glass filters" aria-label="Filtrar colección">
-            {categories.map((item) => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
-          </div>
+          <nav className="glass filters" aria-label="Filtrar colección">
+            <Link href={catalogLink("", catalog.search)} aria-current={!catalog.category ? "page" : undefined}>Todas</Link>
+            {catalog.categories.map((item) => <Link key={item.id} href={catalogLink(item.handle, catalog.search)}
+              aria-current={catalog.category === item.handle ? "page" : undefined}>{item.name}</Link>)}
+          </nav>
         </div>
-        {unavailable ? <p role="status" className="feedback">El catálogo está temporalmente fuera de servicio.</p> : shown.length ? (
+        <form className="catalog-search" action="/#coleccion" key={`${catalog.category}:${catalog.search}`}>
+          {catalog.category && <input type="hidden" name="categoria" value={catalog.category} />}
+          <label htmlFor="catalog-term">Buscar en el catálogo</label>
+          <div><input type="search" name="buscar" id="catalog-term" maxLength={80} defaultValue={catalog.search} placeholder="Marca o modelo" />
+            <button className="button glass">Buscar</button>
+            {catalog.search && <Link className="button glass" href={catalogLink(catalog.category, "")}>Limpiar</Link>}</div>
+        </form>
+        {unavailable ? <p role="status" className="feedback">El catálogo está temporalmente fuera de servicio.</p> : catalog.products.length ? (
           <div className="product-grid">
-            {shown.map((product) => <ProductCard key={product.id} product={product} busy={busy} add={add} />)}
+            {catalog.products.map((product) => <ProductCard key={product.id} product={product} busy={busy} add={add} />)}
           </div>
         ) : <p role="status" className="feedback">Por ahora no hay piezas en esta selección.</p>}
+        {catalog.pages > 1 && <nav className="catalog-pages" aria-label="Páginas del catálogo">
+          {catalog.page > 1 && <Link className="button glass" href={catalogLink(catalog.category, catalog.search, catalog.page - 1)}>Anterior</Link>}
+          <p>Página {catalog.page} de {catalog.pages} · {catalog.total} productos</p>
+          {catalog.page < catalog.pages && <Link className="button glass" href={catalogLink(catalog.category, catalog.search, catalog.page + 1)}>Siguiente</Link>}
+        </nav>}
         {paymentDemo && <p className="collection-note">Catálogo de demostración · Los pedidos de prueba no generan cobros.</p>}
       </section>
 

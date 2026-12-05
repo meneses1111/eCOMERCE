@@ -19,11 +19,12 @@ module.exports = defineConfig({
       cookieSecret: secret("COOKIE_SECRET"),
     }
   },
-  modules: process.env.WOMPI_PUBLIC_KEY ? [{
-    resolve: "@medusajs/medusa/payment",
-    key: Modules.PAYMENT,
-    options: {
-      providers: [{ resolve: "./src/modules/wompi", id: "checkout" }],
-    },
-  }] : [],
+  modules: [
+    { resolve: "./src/modules/reviews" },
+    ...(process.env.WOMPI_PUBLIC_KEY ? [{
+      resolve: "@medusajs/medusa/payment",
+      key: Modules.PAYMENT,
+      options: { providers: [{ resolve: "./src/modules/wompi", id: "checkout" }] },
+    }] : []),
+  ],
 })

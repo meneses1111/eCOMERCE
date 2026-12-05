@@ -29,7 +29,10 @@ export type Tracking = {
   shipping: string;
   orderNumber?: number;
   labels?: { number: string; url?: string }[];
+  reviewable?: { id: string; title: string; submitted: boolean }[];
 };
+
+export type Review = { id: string; rating: number; comment: string | null; created_at: string };
 
 export const cop = (amount: number) => new Intl.NumberFormat("es-CO", {
   style: "currency", currency: "COP", maximumFractionDigits: 0,

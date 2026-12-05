@@ -4,8 +4,8 @@ La portada toma la base oscura, los reflejos violeta y rosa, los botones redondo
 
 Las imágenes se crearon con ImageGen y se exportaron a WebP.
 
-- [Portada](../storefront/public/portada.webp), con una zapatilla clara y un frasco ámbar sobre piedra oscura.
-- [Bruma Runner](../storefront/public/catalogo/bruma-runner.webp), [Asfalto Low](../storefront/public/catalogo/asfalto-low.webp), [Ámbar 01](../storefront/public/catalogo/ambar-01.webp) y [Bosque 02](../storefront/public/catalogo/bosque-02.webp), extraídos de un panel de cuatro fotografías de estudio.
+- La portada `storefront/public/portada.webp` muestra una zapatilla clara y un frasco ámbar sobre piedra oscura.
+- Bruma Runner, Asfalto Low, Ámbar 01 y Bosque 02 usan un panel de cuatro fotografías de estudio exportadas a `storefront/public/catalogo/`.
 
 ### Indicaciones de generación
 

@@ -1,0 +1,21 @@
+name: Reporte de error
+description: Registra un problema reproducible en eCOMERCE
+body:
+  - type: input
+    id: environment
+    attributes:
+      label: Versión y entorno
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Pasos y resultado observado
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Resultado esperado
+    validations:
+      required: true
