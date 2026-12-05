@@ -1,6 +1,8 @@
 # eCOMERCE · Rastro
 
-Tienda de demostración en español para Colombia. El catálogo tiene zapatillas en tallas EU y lociones en onzas líquidas. Cada variante tiene precio en COP e inventario propios.
+Tienda de demostración en español para Colombia. El catálogo incluye zapatillas en tallas EU, lociones en onzas líquidas y accesorios. Cada variante tiene precio en COP e inventario propios.
+
+[Leer la documentación del proyecto](docs/README.md) · [Historial de versiones](CHANGELOG.md)
 
 ## Estructura
 
@@ -23,6 +25,7 @@ Usa Node.js 22.22 o 24 LTS, npm y PostgreSQL. Crea una base PostgreSQL vacía y 
    npm ci
    npx medusa db:migrate
    npm run seed
+   npm run catalog:import
    npm run dev
    ```
 
@@ -34,6 +37,8 @@ Usa Node.js 22.22 o 24 LTS, npm y PostgreSQL. Crea una base PostgreSQL vacía y 
    ```
 
 La tienda se abre en http://localhost:8000 y el panel administrativo en http://localhost:9000/app. Crea tu usuario local del panel con `npx medusa user --help` desde `backend`. El grupo **Club Rastro** aparece cuando se registra la primera solicitud. El formulario guarda la solicitud y esta versión no envía correos.
+
+La [carga de catálogo](docs/catalogo.md) explica cómo habilitar existencias de demostración para las referencias. El comprador puede reseñar productos entregados desde su enlace de seguimiento. El operador modera las reseñas desde la sección **Reseñas** de Medusa.
 
 En el panel, el equipo de la tienda crea el cumplimiento del pedido, añade la guía al marcar el envío y confirma la entrega. El cliente consulta esos cambios con el enlace que se genera al comprar. La guía se registra manualmente desde Medusa.
 
