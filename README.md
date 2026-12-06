@@ -4,6 +4,12 @@ Tienda de demostración en español para Colombia. El catálogo incluye zapatill
 
 [Leer la documentación del proyecto](docs/README.md) · [Historial de versiones](CHANGELOG.md)
 
+## Cómo explorar el proyecto
+
+- [Consultar la versión de demostración](https://github.com/meneses1111/eCOMERCE/releases/tag/v0.1.0) para ver el alcance del catálogo, la compra simulada, el seguimiento y las reseñas de pedidos entregados.
+- [Seguir la guía de uso](docs/manual.md) para reproducir el recorrido en local. Wompi está configurado en modo de pruebas.
+- [Revisar las pruebas automatizadas](docs/pruebas.md) y los [resultados de GitHub Actions](https://github.com/meneses1111/eCOMERCE/actions/workflows/ci.yml).
+
 ## Estructura
 
 | Carpeta | Responsabilidad |
